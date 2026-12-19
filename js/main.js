@@ -1,4 +1,4 @@
-/* Shared site JS: client-side search, hero sizing, copyright year. */
+/* Shared site JS: navigation, client-side search and copyright year. */
 
 (function () {
   'use strict';
@@ -13,18 +13,28 @@
   /* ---------------- Client-side search ---------------- */
   var overlay = document.getElementById('search-overlay');
 
+  var toggle = document.getElementById('nav-toggle');
+
+  function setSearchOpen(open) {
+    overlay.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    document.querySelectorAll('.page-header, main, .site-footer').forEach(function (el) {
+      el.inert = open;
+    });
+  }
+
   function openSearch() {
     if (!overlay) return;
-    overlay.hidden = false;
+    if (toggle) toggle.checked = false;
+    setSearchOpen(true);
     var input = document.getElementById('search-input');
     if (input) { input.value = ''; renderResults(''); input.focus(); }
-    document.body.style.overflow = 'hidden';
   }
 
   function closeSearch() {
     if (!overlay) return;
-    overlay.hidden = true;
-    document.body.style.overflow = '';
+    setSearchOpen(false);
+    document.querySelector('.nav-search-btn').focus({preventScroll: true});
   }
 
   function renderResults(query) {
@@ -35,7 +45,7 @@
     var matches;
 
     if (!q) {
-      matches = index.slice(0, 8);
+      matches = index.filter(function (item) { return item.c === 'Page'; });
     } else {
       matches = index.filter(function (item) {
         return (item.t + ' ' + item.c).toLowerCase().indexOf(q) !== -1;
@@ -91,64 +101,44 @@
     }
   }
 
-  /* ---------------- Hero sizing (home page) ----------------
-     Ported from layouts/partials/site_footer.html: with background-size
-     contain, the hero height must follow the image aspect ratio
-     (min 50vh, max min(width, 90vh)). */
-  function initHero() {
-    var section = document.querySelector('section.blox-hero');
-    var bg = document.querySelector('section.blox-hero .hero-bg-image');
-    if (!section || !bg) return;
+  function initMenu() {
+    if (!toggle) return;
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.nav-toggle-label, #nav-toggle')) toggle.checked = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && toggle.checked) {
+        toggle.checked = false;
+        toggle.focus();
+      }
+    });
+  }
 
-    var heroImg = section.getAttribute('data-hero-img');
-    if (!heroImg) return;
-
-    var ratio = null, rafId = null, lastWidth = 0, debTimer = null;
-
-    function computeAndApply() {
-      rafId = null;
-      if (ratio == null) return;
-      var width = section.clientWidth;
-      if (Math.abs(width - lastWidth) < 1) return;
-      lastWidth = width;
-      var desired = Math.round(width * ratio);
-      var maxHeight = Math.min(width, Math.round(window.innerHeight * 0.9));
-      var minHeight = Math.round(window.innerHeight * 0.5);
-      var finalHeight = Math.min(Math.max(desired, minHeight), maxHeight);
-      section.style.height = finalHeight + 'px';
+  // Keep the category marker in sync with the anchored gallery sections.
+  function initCategories() {
+    var links = Array.from(document.querySelectorAll('.filter-sidebar a'));
+    if (!links.length) return;
+    var headings = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+    var current = -1;
+    function update() {
+      var next = 0;
+      headings.forEach(function (heading, i) {
+        if (heading.getBoundingClientRect().top <= Math.max(innerHeight * .27, 145)) next = i;
+      });
+      if (current === next) return;
+      if (current >= 0) links[current].removeAttribute('aria-current');
+      links[next].setAttribute('aria-current', 'location');
+      current = next;
     }
-
-    function scheduleCompute() {
-      if (rafId != null) return;
-      rafId = requestAnimationFrame(computeAndApply);
-    }
-
-    function debouncedSchedule() {
-      clearTimeout(debTimer);
-      debTimer = setTimeout(scheduleCompute, 120);
-    }
-
-    var img = new Image();
-    img.onload = function () {
-      ratio = img.height / img.width;
-      scheduleCompute();
-    };
-    img.src = heroImg;
-
-    if ('ResizeObserver' in window) {
-      var ro = new ResizeObserver(function () { debouncedSchedule(); });
-      ro.observe(section);
-    }
-    window.addEventListener('resize', debouncedSchedule, { passive: true });
-    window.addEventListener('orientationchange', debouncedSchedule, { passive: true });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', debouncedSchedule, { passive: true });
-    }
+    update();
+    window.addEventListener('scroll', update, {passive: true});
+    window.addEventListener('resize', update);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     setCopyrightYear();
     initSearch();
-    initHero();
+    initMenu();
+    initCategories();
   });
 })();

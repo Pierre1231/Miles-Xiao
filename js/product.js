@@ -1,120 +1,62 @@
-/* Product detail page logic — ported from the 9 category templates
-   (layouts/light/<Category>/single.html). Modes:
-   - grid:     every model gets With Frame / Frameless options; image is
-               `${series}-${model}${suffix}.webp`; voltage is a static row.
-   - recessed: frameless only for models flagged hasFrameless; image is
-               `${code}${suffix}.webp`; BD3010 frameless uses dimensionsA/cutoutA.
-   - default:  one option per model labeled by product code; image from specs.image.
-*/
+/* Both series and individual model URLs use the same set of options.
+   Use the full product code as the option value, including frameless suffixes. */
 function initProductPage(cfg) {
-  var catData = window.PRODUCT_DATA && window.PRODUCT_DATA[cfg.category];
-  if (!catData) return;
+  const category = window.PRODUCT_DATA[cfg.category];
+  const series = Object.keys(category.specs)
+    .filter(key => cfg.series.startsWith(key))
+    .sort((a, b) => b.length - a.length)[0];
+  if (!series) return;
 
-  var series = cfg.series;
-  if (!catData.specs[series]) {
-    // Sub-model pages (e.g. "OD3004-70") belong to a series keyed without the
-    // suffix ("OD3004"): pick the longest matching prefix, else the category fallback.
-    var keys = Object.keys(catData.specs);
-    var best = null;
-    keys.forEach(function (key) {
-      if (series.indexOf(key) === 0 && (!best || key.length > best.length)) best = key;
+  const select = document.getElementById('modelSelect');
+  const image = document.getElementById('mainImage');
+  const options = new Map();
+
+  function add(spec, suffix, label) {
+    const code = spec.code + suffix;
+    const file = cfg.mode === 'grid' || suffix ? code + '.webp' : spec.image;
+    options.set(code, {
+      spec,
+      file,
+      dimensions: (suffix && spec.dimensionsA) || spec.dimensions,
+      cutout: (suffix && spec.cutoutA) || spec.cutout
     });
-    series = best || catData.fallback;
-  }
-  var specs = catData.specs[series];
-  var models = Object.keys(specs);
-  var dir = cfg.dir;
-
-  var currentModel = models[0];
-  var currentFrame = 'with';
-  var select = document.getElementById('modelSelect');
-
-  function setText(id, value) {
-    var el = document.getElementById(id);
-    if (el) el.textContent = value;
+    select.add(new Option(code + label, code));
   }
 
-  function isFramelessSeries() {
-    return series === 'BD3002' || series === 'BD3006' || series === 'BD3010';
-  }
-
-  function buildOptions() {
-    select.innerHTML = '';
-    models.forEach(function (model) {
-      var s = specs[model];
-      if (cfg.mode === 'grid') {
-        var withFrame = document.createElement('option');
-        withFrame.value = model + '-with';
-        withFrame.textContent = series + '-' + model + ' (With Frame)';
-        select.appendChild(withFrame);
-
-        var frameless = document.createElement('option');
-        frameless.value = model + '-without';
-        frameless.textContent = series + '-' + model + ' (Frameless)';
-        select.appendChild(frameless);
-      } else if (cfg.mode === 'recessed' && isFramelessSeries() && s.hasFrameless) {
-        var withFrame = document.createElement('option');
-        withFrame.value = model + '-with';
-        withFrame.textContent = s.code + ' (With Frame)';
-        select.appendChild(withFrame);
-
-        var frameless = document.createElement('option');
-        frameless.value = model + '-without';
-        frameless.textContent = s.code + 'A (Frameless)';
-        select.appendChild(frameless);
-      } else {
-        var option = document.createElement('option');
-        option.value = model;
-        option.textContent = s.code;
-        select.appendChild(option);
-      }
-    });
-  }
-
-  function updateDisplay() {
-    var s = specs[currentModel];
-    var frameSuffix = currentFrame === 'without' ? 'A' : '';
-    var imagePath;
-
-    if (cfg.mode === 'grid') {
-      imagePath = dir + '/' + series + '-' + currentModel + frameSuffix + '.webp';
-    } else if (cfg.mode === 'recessed') {
-      var imageExtension = s.image.split('.').pop();
-      imagePath = dir + '/' + s.code + frameSuffix + '.' + imageExtension;
+  for (const spec of Object.values(category.specs[series])) {
+    if (cfg.mode === 'grid' || spec.hasFrameless) {
+      add(spec, '', ' (With Frame)');
+      add(spec, 'A', ' (Frameless)');
     } else {
-      imagePath = dir + '/' + s.image;
-    }
-
-    var img = document.getElementById('mainImage');
-    if (img) img.src = imagePath;
-
-    setText('spec-code', cfg.mode === 'default' ? s.code : s.code + frameSuffix);
-    setText('spec-voltage', s.voltage);
-    setText('spec-power', s.power);
-    setText('spec-dimensions', s.dimensions);
-    setText('spec-cutout', s.cutout);
-    setText('spec-angle', s.angle);
-
-    // BD3010 frameless version has different body dimensions and cutout
-    if (series === 'BD3010' && currentFrame === 'without') {
-      setText('spec-dimensions', s.dimensionsA || s.dimensions);
-      setText('spec-cutout', s.cutoutA || s.cutout);
+      add(spec, '', '');
     }
   }
 
-  select.addEventListener('change', function () {
-    var value = this.value;
-    if (value.indexOf('-with') !== -1) {
-      var parts = value.split('-');
-      currentModel = parts[0];
-      currentFrame = parts[1];
-    } else {
-      currentModel = value;
-      currentFrame = 'with';
-    }
-    updateDisplay();
-  });
+  function setSpec(key, text) {
+    const el = document.getElementById('spec-' + key);
+    if (el) el.textContent = text || '—';
+  }
 
-  buildOptions();
-  updateDisplay();
+  function display() {
+    const code = select.value;
+    const {spec, file, dimensions, cutout} = options.get(code);
+    image.src = cfg.dir + '/' + file;
+    image.alt = code;
+    setSpec('code', code);
+    setSpec('voltage', spec.voltage);
+    setSpec('power', spec.power);
+    setSpec('dimensions', dimensions);
+    setSpec('cutout', cutout);
+    setSpec('angle', spec.angle);
+    if (cfg.series !== series) {
+      document.title = code + ' | SMARTER Lighting';
+      document.querySelector('.product-title').textContent = code;
+      document.querySelector('.breadcrumb span').textContent = code;
+    }
+  }
+
+  if (options.has(cfg.series)) select.value = cfg.series;
+  select.closest('.variant-selector').hidden = options.size < 2;
+  select.addEventListener('change', display);
+  display();
 }

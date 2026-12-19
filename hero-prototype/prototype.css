@@ -1,0 +1,114 @@
+/* Interactive home hero, fixed 2:1 camera. */
+.showroom {color:#25231f}
+:where(.showroom,dialog) button { font:inherit; border:none; background:none; padding:0; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+:where(.showroom,dialog) button:focus-visible { outline:3px solid #ab5b25; outline-offset:3px }
+.showroom {position:relative; isolation:isolate; --ink:#201e1a; --paper:#f9f8f6; }
+.view { position:relative; overflow:hidden; background:#302219; color:#fff; container-type:inline-size; }
+.room {position:relative; width:100%; aspect-ratio:2; container-type:inline-size; isolation:isolate; user-select:none}
+.frame {position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
+.change {opacity:0; transition:opacity .51s cubic-bezier(.24,.54,.22,1)}
+[data-light="art"] .art, [data-light="table"] .table-light, [data-light="garden"] .garden {opacity:1}
+@media (prefers-reduced-motion:no-preference) {
+  .showroom.preparing .change {opacity:0;transition:none}
+  .showroom.opening .change {transition:opacity .95s ease-in-out .14s}
+}
+/* No visual markers over the render. Both the fixture and what it lights respond. */
+.zone {position:absolute;transform:translate(-50%,-50%);width:21%;height:42%;border-radius:7%;background:transparent}
+.coffee {width:25%;height:29%}
+.courtyard {width:25%;height:51%;transform:translate(-50%,-65%)}
+.zone::after {content:"";position:absolute;left:calc(50% + var(--lens-x));top:calc(50% + var(--lens-y));
+  width:13cqw;height:12cqw;min-height:48px;min-width:48px;transform:translate(-50%,-50%)}
+.courtyard::after {top:calc(65% + var(--lens-y));height:8cqw}
+.zone:focus-visible {outline:0}
+.zone:focus-visible::after {outline:2px solid #fff9;outline-offset:-4px;border-radius:6px}
+.headline {position:absolute; bottom:0; left:0; right:0; padding:4.8cqw 3.45cqw 2.22cqw;display:flex;align-items:center; justify-content:space-between;
+ background:linear-gradient(0deg,#0b0806ba,transparent); pointer-events:none;text-shadow:0 1px 7px #11090275}
+.headline h1,.info h2,.info p {margin:0}
+.headline h1 {font-size:clamp(17px,2.05cqw,39px);line-height:1.12;font-weight:500;letter-spacing:-.036em}
+.ambient {position:absolute;right:3.45cqw;bottom:1.93cqw; display:flex;align-items:center;gap:7px;padding:8px 0 8px 12px;font-size:14px}
+.ambient svg,.close svg,.product svg {fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.photo {background:#f1f0ec;display:block;position:relative;overflow:hidden;aspect-ratio:1}
+.photo img {position:absolute; left:50%;top:50%;max-width:none;height:auto;transform:translate(-50%,-50%);pointer-events:none}
+.photo.art-photo img {width:164%;filter:drop-shadow(0 4px 3px #30261322)}
+.photo.table-photo img {width:124%;filter:drop-shadow(0 4px 3px #3026131c)}
+.photo.garden-photo img {width:240%;left:91%;top:41%;mix-blend-mode:multiply;clip-path:inset(0 54% 0 0)}
+.product {display:flex;align-items:center;position:relative;text-align:left;gap:16px;cursor:pointer}
+.meta {display:flex;flex-direction:column;gap:.3em}
+.product .name {font-size:14px;color:#655e56}
+.product .code {font-size:20px;letter-spacing:-.035em;font-weight:550}
+.product .arrow {display:grid;place-items:center;width:18px;height:18px;transition:transform .24s}
+.product .arrow svg {width:100%;height:100%}
+.product:hover .arrow {transform:translate(2px,-2px)}
+.product:not(.active) {display:none}
+@keyframes appear {from {opacity:0;translate:0 7px} to {opacity:1;translate:0 0}}
+.product.active {animation:appear .36s ease both}
+.selection {display:flex;flex-direction:column;justify-content:center;background:#eeeae3;color:var(--ink)}
+.featured {width:100%}
+.product {width:100%}
+.product .extra {display:block;font-size:clamp(12px,.97vw,16px);color:#655e56}
+.scenes {display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:clamp(15px,2vw,34px)}
+.scenes button {position:relative;flex:1;min-height:44px;color:#6a675f;font-size:clamp(12px,1.04vw,16px);
+  transition:color .2s}
+.scenes button::before {position:absolute;content:"";height:2px;inset:0 0 auto;background:#d6d2c9;transition:background-color .25s}
+.scenes button:hover,.scenes button[aria-pressed="true"] {color:#211c15}
+.scenes button:hover::before {background:#a0978b}
+.scenes button[aria-pressed="true"]::before {background:#42392c}
+@media (min-width:901px) {
+  .showroom {display:grid;grid-template-columns: minmax(0,2.95fr) minmax(245px,1fr);background:#eeeae3}
+  .selection {padding:1.3vw 2vw}
+  .room {width:116%;margin-left:-8%}
+  .product {width:100%;flex-direction:column;align-items:flex-start;gap:1.4vw}
+  .product .photo {width:100%;max-width:clamp(159px,20vw,375px);align-self:center;background:#eeeae3}
+  .product .code {font-size:clamp(26px,2.1vw,42px);font-weight:500}
+  .product .name {font-size:clamp(13px,1.16vw,18px)}
+  .product .arrow {position:absolute;bottom:0;right:0;width:24px;height:24px}
+}
+dialog {background:#fbfaf8; color:#1e1c19; width:min(90vw,755px);padding:0; border:0; border-radius:16px;box-shadow:0 16px 80px #0002;max-height:91svh}
+dialog::backdrop {background:#100e0bb3;backdrop-filter:blur(6px)}
+dialog[open] {animation:appear .26s ease-out}
+.details {display:grid;grid-template-columns:46% 54%;align-items:stretch}
+.details .photo {width:100%;height:100%;min-height:292px;aspect-ratio:auto}
+.info {padding:56px 32px}
+.info h2 {font-size:clamp(26px,3vw,39px);font-weight:500;letter-spacing:-.05em;margin:5px 0 26px}
+.eyebrow {font-size:12px;text-transform:uppercase;color:#766451;letter-spacing:.116em}
+.info dl {margin:0}
+.info dl div {display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #ddd8cf;font-size:14px}
+.info dt {color:#6d645c}
+.info dd {text-align:right;margin:0}
+.close {position:absolute;z-index:2;top:10px;right:10px;display:grid;place-items:center;border-radius:50%;width:38px;height:38px;background:#ebe9e3}
+.close:hover {background:#e2ded5}
+@media(max-width:900px) {
+  .headline {padding:5vw 4vw 2vw}
+  .ambient {font-size:12px;bottom:.9vw}
+  .selection {padding:16px 5vw 6px}
+  .scenes button {font-size:14px}
+  .product .photo {width:min(32vw,153px);border-radius:8px;background:#e8e4dd}
+  .arrow {margin-left:auto}
+  .product .extra {margin-top:6px;font-size:13px}
+}
+@media(max-width:700px) {
+  .room {width:132%;margin-left:-16%}
+  .headline {padding:6vw 4vw 1.75vw}
+  .headline h1 {font-size:clamp(14px,4vw,19px)}
+  .ambient {padding:5px;bottom:.8vw;gap:4px}
+  .product .name {font-size:clamp(12px,3.4vw,14px)}
+  .product .code {font-size:clamp(17px,5vw,22px)}
+  .details {display:block}
+  .details .photo {min-height:0;aspect-ratio:1.54}
+  .details .photo img {transform:translate(-50%,-50%) scale(.65)}
+  .details .garden-photo img {left:76.65%;top:41%}
+  .info {padding:24px}
+  .info h2 {margin-bottom:14px}
+  .info dl div {font-size:13px;padding:10px 0}
+  .close {width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .showroom *, .showroom *::after, dialog {animation:none !important; transition:none !important}
+}
+
+.showroom.cycling .change {transition:opacity 1.65s ease-in-out}
+.showroom.cycling .product.active {animation-duration:.85s}
+.showroom .ambient {width:44px;height:44px;padding:0;justify-content:center;right:1.9cqw;bottom:.5cqw;color:white}
+.ambient svg {stroke-width:2.5;filter:drop-shadow(0 1px 3px #18150e)}
+@media(prefers-reduced-motion:reduce) {.showroom .ambient {display:none}}

@@ -1,10 +1,10 @@
 /* Generated site search index. */
 window.SEARCH_INDEX = [
   {"t": 'Home', "c": 'Page', "u": '/'},
-  {"t": 'Indoor Light', "c": 'Page', "u": '/indoor-light/'},
-  {"t": 'Outdoor Light', "c": 'Page', "u": '/outdoor-light/'},
+  {"t": 'Indoor Lighting', "c": 'Page', "u": '/indoor-light/'},
+  {"t": 'Outdoor Lighting', "c": 'Page', "u": '/outdoor-light/'},
   {"t": 'News', "c": 'Page', "u": '/news/'},
-  {"t": 'Download', "c": 'Page', "u": '/download/'},
+  {"t": 'Downloads', "c": 'Page', "u": '/download/'},
   {"t": 'BD5001', "c": 'Grid Light', "u": '/light/indoor-light/grid-light/bd5001/'},
   {"t": 'BD5002-55', "c": 'Grid Light', "u": '/light/indoor-light/grid-light/bd5002-55/'},
   {"t": 'BD5002', "c": 'Grid Light', "u": '/light/indoor-light/grid-light/bd5002/'},
