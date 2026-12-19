@@ -1,4 +1,5 @@
-# Static site: no build step, the repo root is the publish directory.
+# Static site: publish a copy of the repo without Blender source files,
+# so *.blend / *.blend1 stay versioned in git but are never deployed.
 [build]
-  publish = "."
-  command = "echo 'static site, no build required'"
+  publish = "public"
+  command = "rsync -a --exclude='.git' --exclude='public' --exclude='*.blend' --exclude='*.blend1' ./ public/"
