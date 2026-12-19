@@ -1,3 +1,6 @@
+# Keep Blender source files versioned in the repo but out of public reach.
+/hero-prototype/Dusk-House.blend /404.html 404!
+
 /light/Indoor%20Light/Grid%20Light/BD5001-55.png /light/Indoor%20Light/Grid%20Light/BD5001-55.webp 301
 
 /light/Indoor%20Light/Grid%20Light/BD5001-55A.png /light/Indoor%20Light/Grid%20Light/BD5001-55A.webp 301
